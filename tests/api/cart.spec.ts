@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { Routes } from "../../api/endpoints/route";
+import { Routes } from "../../api/endpoints/routes";
 import dotenv from "dotenv";
 
 dotenv.config();

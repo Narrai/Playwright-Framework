@@ -1,114 +1,97 @@
-import { test, expect } from "@playwright/test";
-import { Routes } from "../../api/endpoints/route";
-import { DataProvider } from "../../utils/DataReader";
-import Ajv from "ajv";
-import dotenv from "dotenv";
-import path from "path";
+import { test, expect } from '@playwright/test';
+import { Routes } from '../../api/endpoints/routes';
+import { DataProvider } from '../../utils/DataReader';
+import Ajv from 'ajv';
+import dotenv from 'dotenv';
+import path from 'path';
 
 dotenv.config();
+
 const ajv = new Ajv();
 
-test.describe("JSON Schema Validation Tests", () => {
-  /**
-   * Configuration
-   */
-  const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
-  const PRODUCT_ID = Number(process.env.PRODUCT_ID ?? 1);
-  const USER_ID = Number(process.env.USER_ID ?? 1);
-  const CART_ID = Number(process.env.CART_ID ?? 1);
+test.describe('JSON Schema Validation Tests', () => {
 
-  /**
-   * Product Response Schema
-   */
-  test("Product Response Schema Validation @api", async ({ request }) => {
-    const productResponse = await request.get(
-      `${BASE_URL}${Routes.GET_PRODUCT_BY_ID.replace("{id}", String(PRODUCT_ID))}`,
-    );
-    expect(productResponse.status()).toBe(200);
-    const productResBody = await productResponse.json();
+    // ---------------------------------------------------------
+    // Configuration
+    // ---------------------------------------------------------
 
-    const productSchemaPath = path.resolve(
-      __dirname,
-      "../../api/schemas/product_api_schema.json",
-    );
+    const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
+    const PRODUCT_ID = Number(process.env.PRODUCT_ID ?? 1);
+    const USER_ID = Number(process.env.USER_ID ?? 1);
+    const CART_ID = Number(process.env.CART_ID ?? 1);
 
-    const productSchema = DataProvider.readJson(productSchemaPath);
-    const validate = ajv.compile(productSchema);
-    const isValid = validate(productResBody);
-    if (!isValid) {
-      console.log(
-        "Product Schema Validation Erros:",
-        JSON.stringify(validate.errors, null, 2),
-      );
-    }
-    expect(isValid).toBeTruthy();
-  });
+    // ---------------------------------------------------------
+    // Product Response Schema
+    // ---------------------------------------------------------
 
-  /**
-   * User Response Schema
-   */
-  test(
-    "User Response Schema Validation",
-    { tag: ["@api"] },
-    async ({ request }) => {
-      const userResponse = await request.get(
-        `${BASE_URL}${Routes.GET_USER_BY_ID.replace("{id}", String(USER_ID))}`,
-      );
+    test('Product Response Schema Validation @master @regression @api', async ({ request }) => {
 
-      expect(userResponse.status()).toBe(200);
-      const userResBody = await userResponse.json();
+        const response = await request.get(`${BASE_URL}${Routes.GET_PRODUCT_BY_ID.replace('{id}', String(PRODUCT_ID))}`);
 
-      const userSchemaPath = path.resolve(
-        __dirname,
-        "../../api/schemas/user_api_schema.json",
-      );
+        expect(response.status()).toBe(200);
 
-      const userSchema = DataProvider.readJson(userSchemaPath);
-      const validate = ajv.compile(userSchema);
+        const responseBody = await response.json();
 
-      const isValid = validate(userResBody);
+        const schemaPath = path.resolve(__dirname, '../../api/schemas/product_api_schema.json');
+        const schema = DataProvider.readJson(schemaPath);
 
-      if (!isValid) {
-        console.log(
-          "User Schema Validation Erros",
-          JSON.stringify(validate.errors, null, 2),
-        );
-      }
-      expect(isValid).toBeTruthy();
-    },
-  );
+        const validate = ajv.compile(schema);
+        const isValid = validate(responseBody);
 
-  // ---------------------------------------------------------
-  // Cart Response Schema
-  // ---------------------------------------------------------
+        if (!isValid) {
+            console.log('Product Schema Validation Errors:', JSON.stringify(validate.errors, null, 2));
+        }
 
-  test("Cart Response Schema Validation @master @regression @api", async ({
-    request,
-  }) => {
-    const response = await request.get(
-      `${BASE_URL}${Routes.GET_CART_BY_ID.replace("{id}", String(CART_ID))}`,
-    );
+        expect(isValid).toBeTruthy();
+    });
 
-    expect(response.status()).toBe(200);
+    // ---------------------------------------------------------
+    // User Response Schema
+    // ---------------------------------------------------------
 
-    const responseBody = await response.json();
+    test('User Response Schema Validation @master @regression @api', async ({ request }) => {
 
-    const schemaPath = path.resolve(
-      __dirname,
-      "../../api/schemas/cart_api_schema.json",
-    );
-    const schema = DataProvider.readJson(schemaPath);
+        const response = await request.get(`${BASE_URL}${Routes.GET_USER_BY_ID.replace('{id}', String(USER_ID))}`);
 
-    const validate = ajv.compile(schema);
-    const isValid = validate(responseBody);
+        expect(response.status()).toBe(200);
 
-    if (!isValid) {
-      console.log(
-        "Cart Schema Validation Errors:",
-        JSON.stringify(validate.errors, null, 2),
-      );
-    }
+        const responseBody = await response.json();
 
-    expect(isValid).toBeTruthy();
-  });
+        const schemaPath = path.resolve(__dirname, '../../api/schemas/user_api_schema.json');
+        const schema = DataProvider.readJson(schemaPath);
+
+        const validate = ajv.compile(schema);
+        const isValid = validate(responseBody);
+
+        if (!isValid) {
+            console.log('User Schema Validation Errors:', JSON.stringify(validate.errors, null, 2));
+        }
+
+        expect(isValid).toBeTruthy();
+    });
+
+    // ---------------------------------------------------------
+    // Cart Response Schema
+    // ---------------------------------------------------------
+
+    test('Cart Response Schema Validation @master @regression @api', async ({ request }) => {
+
+        const response = await request.get(`${BASE_URL}${Routes.GET_CART_BY_ID.replace('{id}', String(CART_ID))}`);
+
+        expect(response.status()).toBe(200);
+
+        const responseBody = await response.json();
+
+        const schemaPath = path.resolve(__dirname, '../../api/schemas/cart_api_schema.json');
+        const schema = DataProvider.readJson(schemaPath);
+
+        const validate = ajv.compile(schema);
+        const isValid = validate(responseBody);
+
+        if (!isValid) {
+            console.log('Cart Schema Validation Errors:', JSON.stringify(validate.errors, null, 2));
+        }
+
+        expect(isValid).toBeTruthy();
+    });
 });

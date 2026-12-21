@@ -1,29 +1,33 @@
 import { test, expect } from "@playwright/test";
 import { RandomDataUtil } from "../../utils/dataGenerator";
-import { Routes } from "../../api/endpoints/route";
+import { Routes } from "../../api/endpoints/routes";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-test.describe("Product API Tests", () => {
-  /**
-   * Configuration
-   */
+test.describe("Products API Tests", () => {
+  // ---------------------------------------------------------
+  // Configuration
+  // ---------------------------------------------------------
+
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
   const PRODUCT_ID = Number(process.env.PRODUCT_ID ?? 1);
   const LIMIT = Number(process.env.LIMIT ?? 3);
 
-  /**
-   * GET - All Products
-   */
-  test("GET - All Products @master @api", async ({ request }) => {
+  // ---------------------------------------------------------
+  // GET - All Products
+  // ---------------------------------------------------------
+
+  test("GET - All Products @master @sanity @api", async ({ request }) => {
     const response = await request.get(`${BASE_URL}${Routes.GET_ALL_PRODUCTS}`);
 
     expect(response.status()).toBe(200);
+
     const responseBody = await response.json();
 
-    expect(Array.isArray(responseBody)).toBe(true);
+    expect(Array.isArray(responseBody)).toBeTruthy();
     expect(responseBody.length).toBeGreaterThan(0);
+
     responseBody.forEach((product: any) => {
       expect(product).toHaveProperty("id");
       expect(product).toHaveProperty("title");
@@ -33,15 +37,17 @@ test.describe("Product API Tests", () => {
     });
   });
 
-  /**
-   * GET - Product By ID @master @api
-   */
+  // ---------------------------------------------------------
+  // GET - Product by ID
+  // ---------------------------------------------------------
+
   test("GET - Product by ID @master @regression @api", async ({ request }) => {
     const response = await request.get(
       `${BASE_URL}${Routes.GET_PRODUCT_BY_ID.replace("{id}", String(PRODUCT_ID))}`,
     );
 
     expect(response.status()).toBe(200);
+
     const responseBody = await response.json();
 
     expect(responseBody.id).toBe(PRODUCT_ID);
@@ -53,10 +59,13 @@ test.describe("Product API Tests", () => {
     expect(responseBody).toHaveProperty("rating");
   });
 
-  /**
-   * GET - Products with Limit
-   */
-  test("GET - Products with Limit @master @api", async ({ request }) => {
+  // ---------------------------------------------------------
+  // GET - Products with Limit
+  // ---------------------------------------------------------
+
+  test("GET - Products with Limit @master @regression @api", async ({
+    request,
+  }) => {
     const response = await request.get(
       `${BASE_URL}${Routes.GET_PRODUCTS_WITH_LIMIT.replace("{limit}", String(LIMIT))}`,
     );
@@ -84,16 +93,16 @@ test.describe("Product API Tests", () => {
 
     const responseBody = await response.json();
     const ids = responseBody.map((p: any) => p.id);
-    console.log(ids);
 
     for (let i = 1; i < ids.length; i++) {
       expect(ids[i]).toBeGreaterThanOrEqual(ids[i - 1]);
     }
   });
 
-  /**
-   * GET - Sort Products Descending
-   */
+  // ---------------------------------------------------------
+  // GET - Sort Products Descending
+  // ---------------------------------------------------------
+
   test("GET - Sort Products Descending @master @regression @api", async ({
     request,
   }) => {
@@ -111,9 +120,10 @@ test.describe("Product API Tests", () => {
     }
   });
 
-  /**
-   * GET - All Categories
-   */
+  // ---------------------------------------------------------
+  // GET - All Categories
+  // ---------------------------------------------------------
+
   test("GET - All Categories @master @regression @api", async ({ request }) => {
     const response = await request.get(
       `${BASE_URL}${Routes.GET_ALL_CATEGORIES}`,
@@ -152,31 +162,40 @@ test.describe("Product API Tests", () => {
     });
   });
 
-  /**
-   * POST - Create Product
-   */
-  test("POST - Create Product @master @api", async ({ request }) => {
+  // ---------------------------------------------------------
+  // POST - Create Product
+  // ---------------------------------------------------------
+
+  test("POST - Create Product @master @regression @api", async ({
+    request,
+  }) => {
     const payload = RandomDataUtil.generateProductPayload();
+
     const response = await request.post(`${BASE_URL}${Routes.CREATE_PRODUCT}`, {
       data: payload,
     });
+
     expect(response.status()).toBe(201);
 
     const responseBody = await response.json();
+
     expect(responseBody).toHaveProperty("id");
     expect(responseBody.title).toBe(payload.title);
     expect(Number(responseBody.price)).toBe(payload.price);
   });
 
-  /**
-   * PUT - Update Product
-   */
-  test("PUT - Update Product @master @api", async ({ request }) => {
+  // ---------------------------------------------------------
+  // PUT - Update Product
+  // ---------------------------------------------------------
+
+  test("PUT - Update Product @master @regression @api", async ({ request }) => {
     const payload = RandomDataUtil.generateUpdatedProductPayload();
+
     const response = await request.put(
       `${BASE_URL}${Routes.UPDATE_PRODUCT.replace("{id}", String(PRODUCT_ID))}`,
       { data: payload },
     );
+
     expect(response.status()).toBe(200);
 
     const responseBody = await response.json();
@@ -185,13 +204,17 @@ test.describe("Product API Tests", () => {
     expect(responseBody.title).toBe(payload.title);
   });
 
-  /***
-   * DELETE - Delete Product
-   */
-  test("DELETE - Delete Product @master @api", async ({ request }) => {
+  // ---------------------------------------------------------
+  // DELETE - Delete Product
+  // ---------------------------------------------------------
+
+  test("DELETE - Delete Product @master @regression @api", async ({
+    request,
+  }) => {
     const response = await request.delete(
       `${BASE_URL}${Routes.DELETE_PRODUCT.replace("{id}", String(PRODUCT_ID))}`,
     );
+
     expect(response.status()).toBe(200);
 
     const responseBody = await response.json();
