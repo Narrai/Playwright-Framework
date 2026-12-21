@@ -19,7 +19,7 @@ test.describe("Cart API Tests", () => {
    * GET - All Cart
    */
 
-  test("GET - All Carts @master @sanity @api", async ({ request }) => {
+  test("GET - All Carts @master @sanity", async ({ request }) => {
     const response = await request.get(`${BASE_URL}${Routes.GET_ALL_CARTS}`);
     expect(response.status()).toBe(200);
     const responseBody = await response.json();

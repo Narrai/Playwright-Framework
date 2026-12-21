@@ -18,7 +18,7 @@ test.describe("Authentication API Tests", () => {
    */
   test(
     "POST - Successful Login",
-    { tag: ["@master", "@sanity"] },
+    { tag: ["@master", "@sanity, @api"] },
     async ({ request }) => {
       const res = await request.post(`${BASE_URL}${Routes.AUTH_LOGIN}`, {
         data: {
